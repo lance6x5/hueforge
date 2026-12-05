@@ -1,0 +1,12 @@
+# Local HTTPS certificates and keys (never share)
+.cert/
+
+# Local tooling and editor settings
+.claude/
+
+# Packaged zips
+dist/
+
+# Browser test profiles
+*-test-*/
+.chrome-profile*/

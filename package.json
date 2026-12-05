@@ -1,0 +1,15 @@
+{
+  "name": "hueforge",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "author": "Silverlight DevTech",
+  "private": true,
+  "description": "Colour palette and contrast tool. Runs on your device; no dependencies.",
+  "type": "module",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "test:browser": "node scripts/test-browser.mjs",
+    "typecheck": "node scripts/typecheck.mjs"
+  }
+}

@@ -1,0 +1,253 @@
+<!doctype html>
+<!-- Hueforge · © 2026 Silverlight DevTech. All rights reserved. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="description" content="Build colour palettes, check WCAG and APCA contrast, simulate colour vision and export tokens. Runs on your device.">
+  <meta name="theme-color" content="#4338ca" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0b14" media="(prefers-color-scheme: dark)">
+  <title>Hueforge: colour palettes and contrast</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="22" cy="24" r="14" fill="#f59e0b"/>
+        <circle cx="42" cy="24" r="14" fill="#14b8a6" fill-opacity=".92"/>
+        <circle cx="32" cy="41" r="14" fill="#f43f5e" fill-opacity=".9"/>
+      </svg>
+      <span class="wordmark">Hueforge</span>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <button type="button" class="tab" data-view="build" aria-controls="view-build" aria-selected="true">Build</button>
+      <button type="button" class="tab" data-view="contrast" aria-controls="view-contrast" aria-selected="false">Contrast</button>
+      <button type="button" class="tab" data-view="export" aria-controls="view-export" aria-selected="false">Export</button>
+      <button type="button" class="tab" data-view="library" aria-controls="view-library" aria-selected="false">Library</button>
+    </nav>
+    <div class="tools">
+      <button type="button" id="sound-toggle" class="chip-btn" aria-pressed="false">Sound: off</button>
+      <button type="button" id="theme-toggle" class="chip-btn">Dark theme</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="view-build" class="view" data-view="build" aria-label="Build a palette">
+      <div class="grid build-grid">
+        <article class="card palette-card">
+          <header class="card-head">
+            <h2>Palette</h2>
+            <p id="palette-count" class="muted"></p>
+          </header>
+          <div class="toolbar">
+            <label class="field-label">
+              <span>Harmony</span>
+              <select id="harmony"></select>
+            </label>
+            <button type="button" class="btn" id="apply-harmony">Apply harmony</button>
+            <button type="button" class="btn ghost" id="add-swatch">Add current colour</button>
+          </div>
+          <figure class="wheel-figure">
+            <svg id="wheel" class="wheel" viewBox="-100 -100 200 200" role="img" aria-labelledby="wheel-title">
+              <title id="wheel-title">Hue wheel of the palette</title>
+              <circle class="wheel-ring" cx="0" cy="0" r="80"/>
+              <path id="wheel-line" class="wheel-line" d="" pathLength="1"/>
+              <g id="wheel-dots"></g>
+            </svg>
+            <figcaption class="hint">Each dot is a colour placed by its hue. The line joins them in palette order.</figcaption>
+          </figure>
+          <ol id="swatches" class="swatches" aria-label="Palette colours"></ol>
+          <div id="palette-empty" class="empty" hidden>
+            <p><strong>No colours yet.</strong> Add the colour from the picker, or start from a harmony.</p>
+            <button type="button" class="btn" id="empty-add">Add a colour</button>
+          </div>
+          <fieldset class="vision">
+            <legend>Preview the palette for colour vision</legend>
+            <div class="segmented" id="vision">
+              <label><input type="radio" name="vision" value="normal" checked><span>Normal</span></label>
+              <label><input type="radio" name="vision" value="protanopia"><span>Protanopia</span></label>
+              <label><input type="radio" name="vision" value="deuteranopia"><span>Deuteranopia</span></label>
+              <label><input type="radio" name="vision" value="tritanopia"><span>Tritanopia</span></label>
+            </div>
+            <p class="hint">Simulations use the Machado et al. (2009) matrices. Swatch labels always show the real hex.</p>
+          </fieldset>
+        </article>
+
+        <article class="card picker-card">
+          <header class="card-head">
+            <h2>Pick a colour</h2>
+            <p id="picker-target" class="muted"></p>
+          </header>
+          <div class="picker-top">
+            <div id="field" class="field" tabindex="0" role="img" aria-roledescription="colour field" aria-label="Saturation and brightness" aria-describedby="field-hint">
+              <div id="field-thumb" class="field-thumb"></div>
+            </div>
+            <div id="picker-chip" class="picker-chip" aria-hidden="true"></div>
+          </div>
+          <p id="field-hint" class="hint">Drag in the field, or focus it and use the arrow keys (Shift for bigger steps).</p>
+
+          <div class="slider-group">
+            <h3>HSL</h3>
+            <label class="slider"><span>Hue</span><input type="range" id="hsl-h" min="0" max="360" step="1"><output id="out-hsl-h"></output></label>
+            <label class="slider"><span>Saturation</span><input type="range" id="hsl-s" min="0" max="100" step="1"><output id="out-hsl-s"></output></label>
+            <label class="slider"><span>Lightness</span><input type="range" id="hsl-l" min="0" max="100" step="1"><output id="out-hsl-l"></output></label>
+          </div>
+          <div class="slider-group">
+            <h3>RGB</h3>
+            <label class="slider"><span>Red</span><input type="range" id="rgb-r" min="0" max="255" step="1"><output id="out-rgb-r"></output></label>
+            <label class="slider"><span>Green</span><input type="range" id="rgb-g" min="0" max="255" step="1"><output id="out-rgb-g"></output></label>
+            <label class="slider"><span>Blue</span><input type="range" id="rgb-b" min="0" max="255" step="1"><output id="out-rgb-b"></output></label>
+          </div>
+          <div class="slider-group">
+            <h3>OKLCH</h3>
+            <label class="slider"><span>Lightness</span><input type="range" id="lch-l" min="0" max="100" step="0.1"><output id="out-lch-l"></output></label>
+            <label class="slider"><span>Chroma</span><input type="range" id="lch-c" min="0" max="40" step="0.1"><output id="out-lch-c"></output></label>
+            <label class="slider"><span>Hue</span><input type="range" id="lch-h" min="0" max="360" step="0.5"><output id="out-lch-h"></output></label>
+          </div>
+
+          <div class="hex-row">
+            <label class="field-label">
+              <span>HEX</span>
+              <input type="text" id="hex" inputmode="text" autocomplete="off" spellcheck="false" maxlength="7" aria-describedby="hex-msg">
+            </label>
+            <button type="button" class="btn ghost" id="eyedrop" hidden>Pick from screen</button>
+          </div>
+          <p id="hex-msg" class="form-msg" aria-live="polite"></p>
+          <p id="eyedrop-msg" class="hint" hidden></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-contrast" class="view" data-view="contrast" aria-label="Contrast" hidden>
+      <div class="grid contrast-grid">
+        <article class="card">
+          <header class="card-head">
+            <h2>Check a pair</h2>
+          </header>
+          <div id="pair-empty" class="empty" hidden>
+            <p><strong>Two colours needed.</strong> Add a second colour in Build to compare it with the first.</p>
+            <button type="button" class="btn" id="pair-empty-build">Go to Build</button>
+          </div>
+          <div id="pair-body">
+            <div class="pair-pickers">
+              <label class="field-label"><span>Text colour</span><select id="fg"></select></label>
+              <button type="button" class="btn ghost" id="swap" aria-label="Swap text and background colours">Swap</button>
+              <label class="field-label"><span>Background colour</span><select id="bg"></select></label>
+            </div>
+            <p id="pair-msg" class="form-msg" aria-live="polite"></p>
+            <div id="pair-preview" class="pair-preview">
+              <p class="sample sample-normal">Body text: the quick brown fox jumps over the lazy dog.</p>
+              <p class="sample sample-large">Large heading sample</p>
+            </div>
+            <dl class="metrics">
+              <div>
+                <dt>WCAG 2.2 contrast ratio</dt>
+                <dd><span id="ratio" class="counter">1</span><span class="unit">:1</span></dd>
+              </div>
+              <div>
+                <dt>APCA lightness contrast</dt>
+                <dd><span id="apca" class="counter">0</span><span class="unit">Lc</span></dd>
+              </div>
+            </dl>
+            <ul id="grades" class="grades" aria-label="Pass marks"></ul>
+            <p class="hint">APCA is a newer measure. Its Lc value depends on polarity, so dark on light and light on dark can differ. Use the WCAG marks for conformance.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <h2>Every pair</h2>
+            <p class="muted">WCAG ratio for each pair in the palette</p>
+          </header>
+          <div class="matrix-wrap">
+            <table id="matrix" class="matrix"></table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-export" class="view" data-view="export" aria-label="Export" hidden>
+      <article class="card">
+        <header class="card-head">
+          <h2>Export</h2>
+          <p class="muted">Copy the text, or download it as a file</p>
+        </header>
+        <div id="export-empty" class="empty" hidden>
+          <p><strong>Nothing to export yet.</strong> Add colours in Build first.</p>
+          <button type="button" class="btn" id="export-empty-build">Go to Build</button>
+        </div>
+        <div id="export-body">
+          <div class="segmented" id="export-formats" role="radiogroup" aria-label="Export format">
+            <label><input type="radio" name="format" value="css" checked><span>CSS custom properties</span></label>
+            <label><input type="radio" name="format" value="tailwind"><span>Tailwind JSON</span></label>
+            <label><input type="radio" name="format" value="sass"><span>Sass variables</span></label>
+            <label><input type="radio" name="format" value="json"><span>Plain JSON</span></label>
+          </div>
+          <pre class="code" id="export-out" tabindex="0" aria-label="Exported text"></pre>
+          <div class="toolbar">
+            <button type="button" class="btn" id="copy-export">Copy</button>
+            <button type="button" class="btn ghost" id="download-export">Download</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="view-library" class="view" data-view="library" aria-label="Library" hidden>
+      <div class="grid library-grid">
+        <article class="card">
+          <header class="card-head">
+            <h2>Save this palette</h2>
+            <p class="muted">Saved on this device only</p>
+          </header>
+          <form id="save-form" class="save-form">
+            <label class="field-label">
+              <span>Name</span>
+              <input type="text" id="save-name" maxlength="40" autocomplete="off" placeholder="Palette 1">
+            </label>
+            <button type="submit" class="btn" id="save-btn">
+              <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+              <span>Save palette</span>
+            </button>
+          </form>
+          <p id="save-msg" class="form-msg" aria-live="polite"></p>
+        </article>
+
+        <article class="card">
+          <header class="card-head">
+            <h2>Saved palettes</h2>
+            <p id="saved-count" class="muted"></p>
+          </header>
+          <ul id="saved" class="saved-list" aria-busy="true">
+            <li class="skeleton" aria-hidden="true"></li>
+            <li class="skeleton" aria-hidden="true"></li>
+            <li class="skeleton" aria-hidden="true"></li>
+          </ul>
+          <div id="saved-empty" class="empty" hidden>
+            <p><strong>No saved palettes yet.</strong> Build a palette, then save it here to keep it on this device.</p>
+            <button type="button" class="btn" id="saved-empty-build">Go to Build</button>
+          </div>
+          <p id="library-warning" class="form-msg" hidden></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Everything stays on this device. Hueforge makes no network requests. <span class="muted">Version <span id="version"></span></span></p>
+  </footer>
+
+  <div id="fx" class="fx" aria-hidden="true"></div>
+  <noscript><p class="noscript">Hueforge needs JavaScript turned on.</p></noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

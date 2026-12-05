@@ -1,0 +1,13 @@
+{
+  "name": "Hueforge: colour palettes and contrast",
+  "short_name": "Hueforge",
+  "description": "Build colour palettes, check WCAG and APCA contrast, simulate colour vision and export tokens. Runs on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f3fa",
+  "theme_color": "#4338ca",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
