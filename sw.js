@@ -7,7 +7,7 @@
 /* eslint-env serviceworker */
 
 // Must equal package.json "version" and src/version.js. tests/unit/version.test.js checks it.
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const SHELL = `hueforge-shell-${VERSION}`;
 
 // PRECACHE-START (tests/unit/sw.test.js checks this matches the files on disk)
