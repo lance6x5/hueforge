@@ -2,7 +2,6 @@
 .cert/
 
 # Local tooling and editor settings
-.claude/
 
 # Packaged zips
 dist/
