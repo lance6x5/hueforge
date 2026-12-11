@@ -40,7 +40,8 @@ The browser tests fail on any 404, any console error and any request to another 
 
 ## Project layout
 
-- `index.html`, `src/styles.css`: the page and its theme.
+- `index.html`, `src/styles.css`: the page and its Bauhaus theme (light and dark).
+- `fonts/`: the Outfit typeface (SIL Open Font License; see THIRD-PARTY-NOTICES.md).
 - `src/core/`: pure logic (colour, contrast, harmony, vision, palette state, export, storage). No DOM.
 - `src/main.js`, `src/ui/fx.js`: wiring, rendering and motion.
 - `sw.js`, `manifest.webmanifest`: offline use and install.

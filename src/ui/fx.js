@@ -58,10 +58,12 @@ export function retrigger(el, cls) {
   el.classList.add(cls);
 }
 
-const SPARK_COLORS = ["#f59e0b", "#14b8a6", "#f43f5e", "#6366f1", "#84cc16", "#e879f9"];
+// Fallback only: callers pass the theme's own red, yellow and blue.
+const SPARK_COLORS = ["#c8231a", "#f2b705", "#1d4f9c", "#121212"];
+const SPARK_SHAPES = ["circle", "square", "triangle"];
 
 /**
- * A short burst of coloured pieces from a point on screen. Removed when done.
+ * A short burst of coloured circles, squares and triangles from a point on screen. Removed when done.
  * @param {HTMLElement} layer
  * @param {{ x?: number, y?: number, count?: number, colors?: string[] }} [opts]
  */
@@ -73,7 +75,7 @@ export function burst(layer, opts = {}) {
   const colors = opts.colors?.length ? opts.colors : SPARK_COLORS;
   for (let i = 0; i < count; i++) {
     const s = document.createElement("span");
-    s.className = "spark";
+    s.className = `spark ${SPARK_SHAPES[i % SPARK_SHAPES.length]}`;
     const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
     const dist = 90 + Math.random() * 140;
     s.style.setProperty("--x", `${x}px`);

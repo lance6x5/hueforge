@@ -59,7 +59,7 @@ import { VERSION } from "./version.js";
 /** @typedef {"build" | "contrast" | "export" | "library"} ViewName */
 
 const DEFAULT_COLORS = ["#2d6cdf", "#f0a35e", "#3fb68b", "#d9455f"];
-const DRAFT_START = "#4338ca";
+const DRAFT_START = "#1d4f9c";
 const VIEWS = /** @type {ViewName[]} */ (["build", "contrast", "export", "library"]);
 const VISION_LABEL = /** @type {Record<VisionMode, string>} */ ({
   normal: "normal vision",
@@ -245,13 +245,13 @@ function buildSwatch() {
   const li = document.createElement("li");
   li.className = "swatch";
   li.innerHTML = `
-    <button type="button" class="swatch-color" data-action="select"></button>
+    <button type="button" class="swatch-color" data-action="select"><span class="swatch-n" aria-hidden="true"></span></button>
     <p class="swatch-hex"><span class="hex-text"></span><span class="sim"></span></p>
     <div class="swatch-tools">
-      <button type="button" class="mini" data-action="lock" aria-pressed="false">Lock</button>
-      <button type="button" class="mini" data-action="remove">Remove</button>
-      <button type="button" class="mini" data-action="left">&#9664;</button>
-      <button type="button" class="mini" data-action="right">&#9654;</button>
+      <button type="button" class="mini" data-action="lock" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-unlock"></use></svg></button>
+      <button type="button" class="mini" data-action="remove"><svg class="i" aria-hidden="true"><use href="#i-remove"></use></svg></button>
+      <button type="button" class="mini" data-action="left"><svg class="i" aria-hidden="true"><use href="#i-left"></use></svg></button>
+      <button type="button" class="mini" data-action="right"><svg class="i" aria-hidden="true"><use href="#i-right"></use></svg></button>
     </div>`;
   return li;
 }
@@ -272,20 +272,26 @@ function updateSwatch(li, s, i) {
   btn.style.setProperty("--c", shown);
   btn.setAttribute("aria-label", `Colour ${n}, ${s.hex}${selected ? ", selected" : ""}`);
   btn.setAttribute("aria-pressed", String(selected));
+  /** @type {HTMLElement} */ (li.querySelector(".swatch-n")).textContent = String(n).padStart(2, "0");
   /** @type {HTMLElement} */ (li.querySelector(".hex-text")).textContent = s.hex;
   /** @type {HTMLElement} */ (li.querySelector(".sim")).textContent =
     state.vision === "normal" ? "" : `Shown as ${VISION_LABEL[state.vision]}`;
   const lock = /** @type {HTMLButtonElement} */ (li.querySelector('[data-action="lock"]'));
-  lock.textContent = s.locked ? "Locked" : "Lock";
+  lock.querySelector("use")?.setAttribute("href", s.locked ? "#i-lock" : "#i-unlock");
+  lock.title = s.locked ? "Locked" : "Lock";
   lock.setAttribute("aria-pressed", String(s.locked));
   lock.setAttribute("aria-label", `${s.locked ? "Unlock" : "Lock"} colour ${n}`);
-  /** @type {HTMLButtonElement} */ (li.querySelector('[data-action="remove"]')).setAttribute("aria-label", `Remove colour ${n}`);
+  const remove = /** @type {HTMLButtonElement} */ (li.querySelector('[data-action="remove"]'));
+  remove.setAttribute("aria-label", `Remove colour ${n}`);
+  remove.title = "Remove";
   const left = /** @type {HTMLButtonElement} */ (li.querySelector('[data-action="left"]'));
   left.disabled = i === 0;
   left.setAttribute("aria-label", `Move colour ${n} left`);
+  left.title = "Move left";
   const right = /** @type {HTMLButtonElement} */ (li.querySelector('[data-action="right"]'));
   right.disabled = i === last;
   right.setAttribute("aria-label", `Move colour ${n} right`);
+  right.title = "Move right";
 }
 
 /** Hue wheel: each colour is a dot at its hue; the line joins them in palette order. */
@@ -441,7 +447,7 @@ function renderContrast() {
 
   const passesAAA = grades.normalAAA;
   if (passesAAA && !state.aaa && state.view === "contrast") {
-    burst(/** @type {HTMLElement} */ ($("fx")), { x: window.innerWidth / 2, y: window.innerHeight * 0.35, colors: [fgHex, bgHex, "#f59e0b"] });
+    burst(/** @type {HTMLElement} */ ($("fx")), { x: window.innerWidth / 2, y: window.innerHeight * 0.35, colors: [fgHex, bgHex, ...themePrimaries()] });
     if (state.sound) chime();
   }
   state.aaa = passesAAA;
@@ -588,7 +594,11 @@ function renderLibrary() {
       del.textContent = "Delete";
       del.setAttribute("aria-label", `Delete ${p.name}`);
       actions.append(load, del);
-      li.append(info, actions);
+      const num = document.createElement("span");
+      num.className = "saved-n";
+      num.setAttribute("aria-hidden", "true");
+      num.textContent = String(i + 1).padStart(2, "0");
+      li.append(num, info, actions);
       return li;
     }),
   );
@@ -631,24 +641,39 @@ function applyTheme(dark) {
   const root = document.documentElement;
   root.dataset.theme = dark ? "dark" : "light";
   const toggle = $("theme-toggle");
-  toggle.textContent = dark ? "Light theme" : "Dark theme";
+  toggle.querySelector(".chip-label").textContent = dark ? "Light theme" : "Dark theme";
   toggle.setAttribute("aria-pressed", String(dark));
+  const ground = getComputedStyle(root).getPropertyValue("--bg").trim();
   const meta = document.querySelectorAll('meta[name="theme-color"]');
-  meta.forEach((m) => m.setAttribute("content", dark ? "#0c0b14" : "#4338ca"));
+  meta.forEach((m) => m.setAttribute("content", ground));
+}
+
+/** The interface's red, yellow and blue in the current theme. @returns {string[]} */
+function themePrimaries() {
+  const css = getComputedStyle(document.documentElement);
+  return ["--red", "--yellow", "--blue"].map((v) => css.getPropertyValue(v).trim()).filter(Boolean);
 }
 
 function toggleTheme() {
   const next = !isDarkNow();
   const doc = /** @type {any} */ (document);
   const apply = () => applyTheme(next);
-  if (typeof doc.startViewTransition === "function" && !motionReduced()) doc.startViewTransition(apply);
-  else apply();
+  if (typeof doc.startViewTransition === "function" && !motionReduced()) {
+    // The new theme opens as a circle from the toggle.
+    const r = $("theme-toggle").getBoundingClientRect();
+    const root = document.documentElement;
+    root.style.setProperty("--flip-x", `${Math.round(r.left + r.width / 2)}px`);
+    root.style.setProperty("--flip-y", `${Math.round(r.top + r.height / 2)}px`);
+    root.classList.add("theme-flip");
+    const vt = doc.startViewTransition(apply);
+    vt.finished.finally(() => root.classList.remove("theme-flip"));
+  } else apply();
   writeKey(kv, THEME_KEY, next ? "dark" : "light");
 }
 
 function applySound() {
   const btn = $("sound-toggle");
-  btn.textContent = state.sound ? "Sound: on" : "Sound: off";
+  btn.querySelector(".chip-label").textContent = state.sound ? "Sound: on" : "Sound: off";
   btn.setAttribute("aria-pressed", String(state.sound));
 }
 
@@ -952,7 +977,7 @@ function saveCurrentPalette() {
   btn.classList.add("saved");
   setTimeout(() => btn.classList.remove("saved"), 1400);
   const rect = btn.getBoundingClientRect();
-  burst($("fx"), { x: rect.left + rect.width / 2, y: rect.top, count: 34 });
+  burst($("fx"), { x: rect.left + rect.width / 2, y: rect.top, count: 34, colors: [...themePrimaries(), ...state.library[0].colors] });
   if (state.sound) chime();
   renderLibraryHeader();
 }

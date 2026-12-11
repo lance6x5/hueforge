@@ -4,38 +4,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="description" content="Build colour palettes, check WCAG and APCA contrast, simulate colour vision and export tokens. Runs on your device.">
-  <meta name="theme-color" content="#4338ca" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0c0b14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2ede1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
   <title>Hueforge: colour palettes and contrast</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="preload" href="fonts/outfit-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="src/styles.css">
 </head>
 <body>
-  <div class="aurora" aria-hidden="true"></div>
+  <!-- Icon set: one stroke weight, square ends, drawn on a 24 grid. -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="i-fill"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></symbol>
+    <symbol id="i-remove" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-harmony" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l7 4M12 12l-7 4"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12"/><path d="M16 8V4H4v12h4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M14 6l4 4M4 20l2-5 9-9 3 3-9 9z"/></symbol>
+    <symbol id="i-load" viewBox="0 0 24 24"><path d="M4 12h12M11 7l5 5-5 5M20 4v16"/></symbol>
+  </svg>
+
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="topbar">
     <div class="brand">
       <svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-        <circle cx="22" cy="24" r="14" fill="#f59e0b"/>
-        <circle cx="42" cy="24" r="14" fill="#14b8a6" fill-opacity=".92"/>
-        <circle cx="32" cy="41" r="14" fill="#f43f5e" fill-opacity=".9"/>
+        <rect class="f-blue" x="30" y="6" width="28" height="28"/>
+        <circle class="f-red" cx="24" cy="30" r="18"/>
+        <path class="f-yellow" d="M14 58L40 22l18 36z"/>
+        <rect class="f-ink" x="4" y="54" width="56" height="6"/>
       </svg>
       <span class="wordmark">Hueforge</span>
+      <span class="tagline">Colour<br>&amp; contrast</span>
     </div>
     <nav class="tabs" aria-label="Sections">
-      <button type="button" class="tab" data-view="build" aria-controls="view-build" aria-selected="true">Build</button>
-      <button type="button" class="tab" data-view="contrast" aria-controls="view-contrast" aria-selected="false">Contrast</button>
-      <button type="button" class="tab" data-view="export" aria-controls="view-export" aria-selected="false">Export</button>
-      <button type="button" class="tab" data-view="library" aria-controls="view-library" aria-selected="false">Library</button>
+      <button type="button" class="tab" data-view="build" aria-controls="view-build" aria-selected="true"><span class="tab-mark circle" aria-hidden="true"></span><span class="tab-n" aria-hidden="true">01</span><span class="tab-label">Build</span></button>
+      <button type="button" class="tab" data-view="contrast" aria-controls="view-contrast" aria-selected="false"><span class="tab-mark half" aria-hidden="true"></span><span class="tab-n" aria-hidden="true">02</span><span class="tab-label">Contrast</span></button>
+      <button type="button" class="tab" data-view="export" aria-controls="view-export" aria-selected="false"><span class="tab-mark triangle" aria-hidden="true"></span><span class="tab-n" aria-hidden="true">03</span><span class="tab-label">Export</span></button>
+      <button type="button" class="tab" data-view="library" aria-controls="view-library" aria-selected="false"><span class="tab-mark square" aria-hidden="true"></span><span class="tab-n" aria-hidden="true">04</span><span class="tab-label">Library</span></button>
     </nav>
     <div class="tools">
-      <button type="button" id="sound-toggle" class="chip-btn" aria-pressed="false">Sound: off</button>
-      <button type="button" id="theme-toggle" class="chip-btn">Dark theme</button>
+      <button type="button" id="sound-toggle" class="chip-btn" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg><span class="chip-label">Sound: off</span></button>
+      <button type="button" id="theme-toggle" class="chip-btn"><svg class="i" aria-hidden="true"><use href="#i-theme"/></svg><span class="chip-label">Dark theme</span></button>
     </div>
   </header>
 
@@ -43,49 +63,70 @@
     <p id="status" class="status" role="status" aria-live="polite"></p>
 
     <section id="view-build" class="view" data-view="build" aria-label="Build a palette">
+      <header class="view-head">
+        <span class="view-n" aria-hidden="true">01</span>
+        <div class="view-text">
+          <h1 class="view-title">Build</h1>
+          <p class="view-sub">Compose a palette, then tune each colour.</p>
+        </div>
+        <svg class="comp" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+          <rect class="f-ink" x="0" y="66" width="200" height="6"/>
+          <circle class="f-red" cx="46" cy="38" r="28"/>
+          <rect class="f-blue" x="88" y="14" width="44" height="52"/>
+          <path class="f-yellow" d="M140 66l30-56 30 56z"/>
+        </svg>
+      </header>
       <div class="grid build-grid">
         <article class="card palette-card">
           <header class="card-head">
-            <h2>Palette</h2>
+            <h2><span class="mark circle red" aria-hidden="true"></span>Palette</h2>
             <p id="palette-count" class="muted"></p>
           </header>
-          <div class="toolbar">
-            <label class="field-label">
-              <span>Harmony</span>
-              <select id="harmony"></select>
-            </label>
-            <button type="button" class="btn" id="apply-harmony">Apply harmony</button>
-            <button type="button" class="btn ghost" id="add-swatch">Add current colour</button>
+          <div class="palette-top">
+            <div class="palette-controls">
+              <div class="toolbar">
+                <label class="field-label">
+                  <span>Harmony</span>
+                  <select id="harmony"></select>
+                </label>
+                <button type="button" class="btn" id="apply-harmony"><svg class="i" aria-hidden="true"><use href="#i-harmony"/></svg><span>Apply harmony</span></button>
+                <button type="button" class="btn ghost" id="add-swatch"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Add current colour</span></button>
+              </div>
+              <fieldset class="vision">
+                <legend>Preview the palette for colour vision</legend>
+                <div class="segmented" id="vision">
+                  <label><input type="radio" name="vision" value="normal" checked><span>Normal</span></label>
+                  <label><input type="radio" name="vision" value="protanopia"><span>Protanopia</span></label>
+                  <label><input type="radio" name="vision" value="deuteranopia"><span>Deuteranopia</span></label>
+                  <label><input type="radio" name="vision" value="tritanopia"><span>Tritanopia</span></label>
+                </div>
+                <p class="hint">Simulations use the Machado et al. (2009) matrices. Swatch labels always show the real hex.</p>
+              </fieldset>
+            </div>
+            <figure class="wheel-figure">
+              <svg id="wheel" class="wheel" viewBox="-100 -100 200 200" role="img" aria-labelledby="wheel-title">
+                <title id="wheel-title">Hue wheel of the palette</title>
+                <rect class="wheel-frame" x="-96" y="-96" width="192" height="192"/>
+                <line class="wheel-axis" x1="-96" y1="0" x2="96" y2="0"/>
+                <line class="wheel-axis" x1="0" y1="-96" x2="0" y2="96"/>
+                <circle class="wheel-inner" cx="0" cy="0" r="40"/>
+                <circle class="wheel-ring" cx="0" cy="0" r="80"/>
+                <path id="wheel-line" class="wheel-line" d="" pathLength="1"/>
+                <g id="wheel-dots"></g>
+              </svg>
+              <figcaption class="hint">Each dot is a colour placed by its hue. The line joins them in palette order.</figcaption>
+            </figure>
           </div>
-          <figure class="wheel-figure">
-            <svg id="wheel" class="wheel" viewBox="-100 -100 200 200" role="img" aria-labelledby="wheel-title">
-              <title id="wheel-title">Hue wheel of the palette</title>
-              <circle class="wheel-ring" cx="0" cy="0" r="80"/>
-              <path id="wheel-line" class="wheel-line" d="" pathLength="1"/>
-              <g id="wheel-dots"></g>
-            </svg>
-            <figcaption class="hint">Each dot is a colour placed by its hue. The line joins them in palette order.</figcaption>
-          </figure>
           <ol id="swatches" class="swatches" aria-label="Palette colours"></ol>
           <div id="palette-empty" class="empty" hidden>
             <p><strong>No colours yet.</strong> Add the colour from the picker, or start from a harmony.</p>
-            <button type="button" class="btn" id="empty-add">Add a colour</button>
+            <button type="button" class="btn" id="empty-add"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Add a colour</span></button>
           </div>
-          <fieldset class="vision">
-            <legend>Preview the palette for colour vision</legend>
-            <div class="segmented" id="vision">
-              <label><input type="radio" name="vision" value="normal" checked><span>Normal</span></label>
-              <label><input type="radio" name="vision" value="protanopia"><span>Protanopia</span></label>
-              <label><input type="radio" name="vision" value="deuteranopia"><span>Deuteranopia</span></label>
-              <label><input type="radio" name="vision" value="tritanopia"><span>Tritanopia</span></label>
-            </div>
-            <p class="hint">Simulations use the Machado et al. (2009) matrices. Swatch labels always show the real hex.</p>
-          </fieldset>
         </article>
 
         <article class="card picker-card">
           <header class="card-head">
-            <h2>Pick a colour</h2>
+            <h2><span class="mark square blue" aria-hidden="true"></span>Pick a colour</h2>
             <p id="picker-target" class="muted"></p>
           </header>
           <div class="picker-top">
@@ -96,20 +137,20 @@
           </div>
           <p id="field-hint" class="hint">Drag in the field, or focus it and use the arrow keys (Shift for bigger steps).</p>
 
-          <div class="slider-group">
-            <h3>HSL</h3>
+          <div class="slider-group g-hsl">
+            <h3><span class="mark circle red" aria-hidden="true"></span>HSL</h3>
             <label class="slider"><span>Hue</span><input type="range" id="hsl-h" min="0" max="360" step="1"><output id="out-hsl-h"></output></label>
             <label class="slider"><span>Saturation</span><input type="range" id="hsl-s" min="0" max="100" step="1"><output id="out-hsl-s"></output></label>
             <label class="slider"><span>Lightness</span><input type="range" id="hsl-l" min="0" max="100" step="1"><output id="out-hsl-l"></output></label>
           </div>
-          <div class="slider-group">
-            <h3>RGB</h3>
+          <div class="slider-group g-rgb">
+            <h3><span class="mark square yellow" aria-hidden="true"></span>RGB</h3>
             <label class="slider"><span>Red</span><input type="range" id="rgb-r" min="0" max="255" step="1"><output id="out-rgb-r"></output></label>
             <label class="slider"><span>Green</span><input type="range" id="rgb-g" min="0" max="255" step="1"><output id="out-rgb-g"></output></label>
             <label class="slider"><span>Blue</span><input type="range" id="rgb-b" min="0" max="255" step="1"><output id="out-rgb-b"></output></label>
           </div>
-          <div class="slider-group">
-            <h3>OKLCH</h3>
+          <div class="slider-group g-lch">
+            <h3><span class="mark triangle blue" aria-hidden="true"></span>OKLCH</h3>
             <label class="slider"><span>Lightness</span><input type="range" id="lch-l" min="0" max="100" step="0.1"><output id="out-lch-l"></output></label>
             <label class="slider"><span>Chroma</span><input type="range" id="lch-c" min="0" max="40" step="0.1"><output id="out-lch-c"></output></label>
             <label class="slider"><span>Hue</span><input type="range" id="lch-h" min="0" max="360" step="0.5"><output id="out-lch-h"></output></label>
@@ -120,7 +161,7 @@
               <span>HEX</span>
               <input type="text" id="hex" inputmode="text" autocomplete="off" spellcheck="false" maxlength="7" aria-describedby="hex-msg">
             </label>
-            <button type="button" class="btn ghost" id="eyedrop" hidden>Pick from screen</button>
+            <button type="button" class="btn ghost" id="eyedrop" hidden><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg><span>Pick from screen</span></button>
           </div>
           <p id="hex-msg" class="form-msg" aria-live="polite"></p>
           <p id="eyedrop-msg" class="hint" hidden></p>
@@ -129,10 +170,25 @@
     </section>
 
     <section id="view-contrast" class="view" data-view="contrast" aria-label="Contrast" hidden>
+      <header class="view-head">
+        <span class="view-n" aria-hidden="true">02</span>
+        <div class="view-text">
+          <h1 class="view-title">Contrast</h1>
+          <p class="view-sub">Test pairs against WCAG 2.2 and APCA.</p>
+        </div>
+        <svg class="comp" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+          <rect class="f-ink" x="0" y="66" width="200" height="6"/>
+          <circle class="f-ink" cx="58" cy="36" r="30"/>
+          <path class="f-paper" d="M58 6a30 30 0 0 1 0 60z"/>
+          <circle class="f-line" cx="58" cy="36" r="30"/>
+          <rect class="f-yellow" x="104" y="6" width="22" height="60"/>
+          <rect class="f-red" x="134" y="30" width="66" height="36"/>
+        </svg>
+      </header>
       <div class="grid contrast-grid">
         <article class="card">
           <header class="card-head">
-            <h2>Check a pair</h2>
+            <h2><span class="mark half" aria-hidden="true"></span>Check a pair</h2>
           </header>
           <div id="pair-empty" class="empty" hidden>
             <p><strong>Two colours needed.</strong> Add a second colour in Build to compare it with the first.</p>
@@ -141,20 +197,20 @@
           <div id="pair-body">
             <div class="pair-pickers">
               <label class="field-label"><span>Text colour</span><select id="fg"></select></label>
-              <button type="button" class="btn ghost" id="swap" aria-label="Swap text and background colours">Swap</button>
+              <button type="button" class="btn ghost icon-only" id="swap" aria-label="Swap text and background colours"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg><span class="swap-label">Swap</span></button>
               <label class="field-label"><span>Background colour</span><select id="bg"></select></label>
             </div>
             <p id="pair-msg" class="form-msg" aria-live="polite"></p>
             <div id="pair-preview" class="pair-preview">
-              <p class="sample sample-normal">Body text: the quick brown fox jumps over the lazy dog.</p>
               <p class="sample sample-large">Large heading sample</p>
+              <p class="sample sample-normal">Body text: the quick brown fox jumps over the lazy dog.</p>
             </div>
             <dl class="metrics">
-              <div>
+              <div class="metric m-wcag">
                 <dt>WCAG 2.2 contrast ratio</dt>
                 <dd><span id="ratio" class="counter">1</span><span class="unit">:1</span></dd>
               </div>
-              <div>
+              <div class="metric m-apca">
                 <dt>APCA lightness contrast</dt>
                 <dd><span id="apca" class="counter">0</span><span class="unit">Lc</span></dd>
               </div>
@@ -166,20 +222,35 @@
 
         <article class="card">
           <header class="card-head">
-            <h2>Every pair</h2>
+            <h2><span class="mark square yellow" aria-hidden="true"></span>Every pair</h2>
             <p class="muted">WCAG ratio for each pair in the palette</p>
           </header>
-          <div class="matrix-wrap">
+          <div class="matrix-wrap" tabindex="0" role="region" aria-label="Contrast of every pair">
             <table id="matrix" class="matrix"></table>
           </div>
+          <p class="hint matrix-key"><span class="key"><span class="key-shape circle" aria-hidden="true"></span>Columns: text colour.</span> <span class="key"><span class="key-shape square" aria-hidden="true"></span>Rows: background colour.</span></p>
         </article>
       </div>
     </section>
 
     <section id="view-export" class="view" data-view="export" aria-label="Export" hidden>
-      <article class="card">
+      <header class="view-head">
+        <span class="view-n" aria-hidden="true">03</span>
+        <div class="view-text">
+          <h1 class="view-title">Export</h1>
+          <p class="view-sub">Take the palette into your code.</p>
+        </div>
+        <svg class="comp" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+          <rect class="f-ink" x="0" y="66" width="200" height="6"/>
+          <rect class="f-yellow" x="0" y="14" width="70" height="12"/>
+          <rect class="f-red" x="0" y="34" width="110" height="12"/>
+          <rect class="f-ink" x="0" y="54" width="40" height="6"/>
+          <path class="f-blue" d="M126 6l60 30-60 30z"/>
+        </svg>
+      </header>
+      <article class="card export-card">
         <header class="card-head">
-          <h2>Export</h2>
+          <h2><span class="mark triangle blue" aria-hidden="true"></span>Export</h2>
           <p class="muted">Copy the text, or download it as a file</p>
         </header>
         <div id="export-empty" class="empty" hidden>
@@ -195,18 +266,35 @@
           </div>
           <pre class="code" id="export-out" tabindex="0" aria-label="Exported text"></pre>
           <div class="toolbar">
-            <button type="button" class="btn" id="copy-export">Copy</button>
-            <button type="button" class="btn ghost" id="download-export">Download</button>
+            <button type="button" class="btn" id="copy-export"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+            <button type="button" class="btn ghost" id="download-export"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span>Download</span></button>
           </div>
         </div>
       </article>
     </section>
 
     <section id="view-library" class="view" data-view="library" aria-label="Library" hidden>
+      <header class="view-head">
+        <span class="view-n" aria-hidden="true">04</span>
+        <div class="view-text">
+          <h1 class="view-title">Library</h1>
+          <p class="view-sub">Palettes kept on this device.</p>
+        </div>
+        <svg class="comp" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+          <rect class="f-ink" x="0" y="66" width="200" height="6"/>
+          <rect class="f-red" x="8" y="10" width="26" height="26"/>
+          <rect class="f-yellow" x="38" y="10" width="26" height="26"/>
+          <rect class="f-blue" x="8" y="40" width="26" height="26"/>
+          <rect class="f-ink" x="38" y="40" width="26" height="26"/>
+          <circle class="f-blue" cx="128" cy="38" r="28"/>
+          <circle class="f-yellow" cx="128" cy="38" r="12"/>
+          <rect class="f-red" x="170" y="10" width="14" height="56"/>
+        </svg>
+      </header>
       <div class="grid library-grid">
         <article class="card">
           <header class="card-head">
-            <h2>Save this palette</h2>
+            <h2><span class="mark circle yellow" aria-hidden="true"></span>Save this palette</h2>
             <p class="muted">Saved on this device only</p>
           </header>
           <form id="save-form" class="save-form">
@@ -224,7 +312,7 @@
 
         <article class="card">
           <header class="card-head">
-            <h2>Saved palettes</h2>
+            <h2><span class="mark square red" aria-hidden="true"></span>Saved palettes</h2>
             <p id="saved-count" class="muted"></p>
           </header>
           <ul id="saved" class="saved-list" aria-busy="true">
@@ -243,6 +331,7 @@
   </main>
 
   <footer class="footer">
+    <span class="footer-shapes" aria-hidden="true"><span class="circle"></span><span class="square"></span><span class="triangle"></span></span>
     <p>Everything stays on this device. Hueforge makes no network requests. <span class="muted">Version <span id="version"></span></span></p>
   </footer>
 

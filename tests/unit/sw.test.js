@@ -34,9 +34,9 @@ test("every precached file exists on disk", () => {
 
 test("every app file is precached, so the app works offline after one visit", () => {
   const listed = new Set(precache());
-  const shell = [...walk("src"), "index.html", "manifest.webmanifest", "icons/icon.svg"];
+  const shell = [...walk("src"), ...walk("fonts"), "index.html", "manifest.webmanifest", "icons/icon.svg"];
   for (const f of shell) {
-    if (!/\.(js|css|html|webmanifest|svg)$/.test(f)) continue;
+    if (!/\.(js|css|html|webmanifest|svg|woff2)$/.test(f)) continue;
     assert.ok(listed.has(f), `${f} is not in PRECACHE`);
   }
 });

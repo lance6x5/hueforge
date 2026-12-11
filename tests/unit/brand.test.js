@@ -24,7 +24,7 @@ function tokens(selector) {
   return out;
 }
 
-// Text on surfaces, and button text on the accent, must meet WCAG AA (4.5:1).
+// Text on surfaces, and text on each primary, must meet WCAG AA (4.5:1).
 const PAIRS = [
   ["text", "bg"],
   ["text", "surface"],
@@ -33,6 +33,23 @@ const PAIRS = [
   ["muted", "surface"],
   ["muted", "surface-2"],
   ["accent-ink", "accent"],
+  ["red-ink", "red"],
+  ["yellow-ink", "yellow"],
+  ["blue-ink", "blue"],
+  ["danger", "bg"],
+  ["danger", "surface"],
+  ["ok", "bg"],
+  ["ok", "surface"],
+  ["code-text", "code-bg"],
+];
+
+// Rules, the focus ring and the red and blue marks must reach 3:1 against the page.
+const PARTS = [
+  ["line", "bg"],
+  ["line", "surface"],
+  ["ring", "bg"],
+  ["red", "bg"],
+  ["blue", "bg"],
 ];
 
 for (const [name, selector] of /** @type {const} */ ([
@@ -44,6 +61,14 @@ for (const [name, selector] of /** @type {const} */ ([
     for (const [fg, bg] of PAIRS) {
       const ratio = contrastRatio(t[fg], t[bg]);
       assert.ok(ratio >= 4.5, `${fg} ${t[fg]} on ${bg} ${t[bg]} is ${ratio.toFixed(2)}:1`);
+    }
+  });
+
+  test(`${name} theme: rules, focus ring and marks meet 3:1`, () => {
+    const t = tokens(selector);
+    for (const [fg, bg] of PARTS) {
+      const ratio = contrastRatio(t[fg], t[bg]);
+      assert.ok(ratio >= 3, `${fg} ${t[fg]} on ${bg} ${t[bg]} is ${ratio.toFixed(2)}:1`);
     }
   });
 }

@@ -7,7 +7,7 @@
 /* eslint-env serviceworker */
 
 // Must equal package.json "version" and src/version.js. tests/unit/version.test.js checks it.
-const VERSION = "0.1.1";
+const VERSION = "0.2.0";
 const SHELL = `hueforge-shell-${VERSION}`;
 
 // PRECACHE-START (tests/unit/sw.test.js checks this matches the files on disk)
@@ -27,6 +27,9 @@ const PRECACHE = [
   "src/core/palette.js",
   "src/core/storage.js",
   "src/core/vision.js",
+  "fonts/outfit-latin-400-normal.woff2",
+  "fonts/outfit-latin-600-normal.woff2",
+  "fonts/outfit-latin-800-normal.woff2",
 ];
 // PRECACHE-END
 

@@ -1,5 +1,5 @@
 /* Hueforge · © 2026 Silverlight DevTech. All rights reserved. */
-// With "reduce motion" switched on in the system: no drifting background, no
+// With "reduce motion" switched on in the system: nothing loops, no
 // celebration particles, and every value shown at once with no count-up.
 
 import { contrastRatio } from "../../src/core/contrast.js";
@@ -17,7 +17,9 @@ export default async function reducedMotion(page, { app }) {
 
   await fresh(page, app);
   ok("the browser reports reduced motion", (await page.eval(`matchMedia("(prefers-reduced-motion: reduce)").matches`)) === true);
-  ok("the background does not drift", (await page.eval(`getComputedStyle(document.querySelector(".aurora")).animationName`)) === "none");
+  await page.settle();
+  const looping = await page.eval(`document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations === Infinity).length`);
+  ok("nothing loops or drifts in the background", looping === 0, `${looping} looping animations`);
 
   // The ratio is shown at once, with no count-up.
   await page.click(`.tab[data-view="contrast"]`);
